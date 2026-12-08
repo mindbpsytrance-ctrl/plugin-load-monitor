@@ -1,0 +1,68 @@
+{
+  "manifest_version": 2,
+  "mod": {
+    "id": "plugin-load-monitor",
+    "name": "DSP Popup: Per-Plugin Load",
+    "area": "Panel",
+    "version": "0.1.2",
+    "author": "MindB",
+    "description": "Adds a per-plugin load list to the DSP performance popup, like Studio One's Performance Monitor: the real-time DSP load, 10 s peak and total CPU of each plugin (yabridge bridges included), and of Bitwig's own engine. Linux only.",
+    "documentation": "readme"
+  },
+  "built_against": {
+    "bitwig_version": "6.1.4",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "helper": {
+    "jar": "helper.jar",
+    "class": "com.kickdev.pluginload.PluginLoadHooks"
+  },
+  "targets": {
+    "aEW.MRY": {
+      "kind": "method",
+      "owner": "aEW",
+      "name": "MRY",
+      "descriptor": "(LcVw;)V"
+    },
+    "dWb.HL": {
+      "kind": "method",
+      "owner": "dWb",
+      "name": "HL",
+      "descriptor": "(Ldve;)V"
+    },
+    "dve.init": {
+      "kind": "method",
+      "owner": "dve",
+      "name": "<init>",
+      "descriptor": "()V"
+    }
+  },
+  "hooks": [
+    {
+      "id": "add-stats-row-then-plugins",
+      "target": "aEW.MRY",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "dWb.HL",
+        "occurrence": 2
+      },
+      "bridge": {
+        "method": "addStatsRowThenPlugins",
+        "descriptor": "(LdWb;Ldve;)V",
+        "args": []
+      }
+    }
+  ],
+  "opens": [
+    "dve.init"
+  ],
+  "resources": {
+    "readme": {
+      "kind": "file",
+      "path": "README.md",
+      "media_type": "text/markdown"
+    }
+  }
+}
